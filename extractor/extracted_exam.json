@@ -1,0 +1,86 @@
+{
+  "exam_type": "EUEE_GRADE_12",
+  "subject": "PHYSICS",
+  "stream": "NATURAL",
+  "year_ec": 2016,
+  "year_gc": null,
+  "grade_level": 12,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_text_latex": "A body of mass $m = 2\\text{ kg}$ is dropped from a height $h = 20\\text{ m}$. What is its kinetic energy just before striking the ground? (Take $g = 10\\text{ m/s}^2$)",
+      "has_diagram": false,
+      "diagram_description": null,
+      "options": [
+        {
+          "key": "A",
+          "text": "$400\\text{ J}$",
+          "is_correct": true,
+          "misconception_trap": null
+        },
+        {
+          "key": "B",
+          "text": "$200\\text{ J}$",
+          "is_correct": false,
+          "misconception_trap": "Forgot mass factor $m=2\\text{ kg}$ in $mgh$"
+        },
+        {
+          "key": "C",
+          "text": "$800\\text{ J}$",
+          "is_correct": false,
+          "misconception_trap": "Doubled gravity or multiplied by 2 twice"
+        },
+        {
+          "key": "D",
+          "text": "$20\\text{ J}$",
+          "is_correct": false,
+          "misconception_trap": "Confused energy with velocity or height"
+        }
+      ],
+      "correct_option_key": "A",
+      "solution_latex": "By conservation of mechanical energy: $$E_k = E_p = mgh = (2\\text{ kg})(10\\text{ m/s}^2)(20\\text{ m}) = 400\\text{ J}$$",
+      "curriculum_unit": "Grade 12 Physics - Unit 2: Work, Energy and Power",
+      "concept_id": "G12-PHYS-ENERGY",
+      "learning_objective": "Apply work-energy theorem and conservation of energy",
+      "estimated_difficulty": -0.5
+    },
+    {
+      "question_number": 2,
+      "question_text_latex": "If $z = 1 + i\\sqrt{3}$, what is the principal argument $\\text{Arg}(z)$ of the complex number?",
+      "has_diagram": false,
+      "diagram_description": null,
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\frac{\\pi}{3}$",
+          "is_correct": true,
+          "misconception_trap": null
+        },
+        {
+          "key": "B",
+          "text": "$\\frac{\\pi}{6}$",
+          "is_correct": false,
+          "misconception_trap": "Inverted the ratio $\\tan\\theta = \\frac{x}{y}$ instead of $\\frac{y}{x}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\frac{2\\pi}{3}$",
+          "is_correct": false,
+          "misconception_trap": "Placed point in second quadrant instead of first quadrant"
+        },
+        {
+          "key": "D",
+          "text": "$\\frac{\\pi}{4}$",
+          "is_correct": false,
+          "misconception_trap": "Assumed equal real and imaginary coefficients"
+        }
+      ],
+      "correct_option_key": "A",
+      "solution_latex": "$$\\theta = \\arctan\\left(\\frac{\\text{Im}(z)}{\\text{Re}(z)}\\right) = \\arctan\\left(\\frac{\\sqrt{3}}{1}\\right) = \\frac{\\pi}{3}$$",
+      "curriculum_unit": "Grade 12 Mathematics - Unit 1: Complex Numbers",
+      "concept_id": "G12-MATH-COMPLEX-ARG",
+      "learning_objective": "Determine the modulus and argument of complex numbers",
+      "estimated_difficulty": 0.2
+    }
+  ]
+}
