@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,43 +8,110 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { KaTeXRenderer } from '../components/KaTeXRenderer';
-import { QuestionItem, LanguageCode } from '../types';
-import { MOCK_EXAM_QUESTIONS } from '../mockExamData';
+import { QuestionItem, LanguageCode, SubjectType } from '../types';
+import { QUESTION_BANK } from '../mockExamData';
+import { LocalStorageManager, UserStorageState } from '../storage/storage';
+import { getConceptQuestions } from '../engine/adaptiveEngine';
+import { CONCEPT_METADATA } from '../engine/curriculumGraph';
+import { TelegramMiniApp } from '../telegram/tmaAdapter';
 
-interface QuizScreenProps {
-  onBack: () => void;
-  onFinishQuiz: () => void;
+export interface QuizResults {
+  answered: number;
+  correct: number;
+  total: number;
 }
 
-export const QuizScreen: React.FC<QuizScreenProps> = ({ onBack, onFinishQuiz }) => {
+interface QuizScreenProps {
+  subject?: SubjectType | string;
+  focusConceptId?: string | null; // remedial drill mode
+  onBack: () => void;
+  onFinishQuiz: (results: QuizResults) => void;
+}
+
+export const QuizScreen: React.FC<QuizScreenProps> = ({
+  subject,
+  focusConceptId,
+  onBack,
+  onFinishQuiz,
+}) => {
+  const [userState] = useState<UserStorageState>(() => LocalStorageManager.loadState());
+  const [selectedLanguage, setSelectedLanguage] = useState<LanguageCode>(
+    userState.preferredLanguage || 'EN'
+  );
+  const [session, setSession] = useState(() => buildSession());
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [selectedLanguage, setSelectedLanguage] = useState<LanguageCode>('EN');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [answeredCount, setAnsweredCount] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
 
-  const question: QuestionItem = MOCK_EXAM_QUESTIONS[currentIdx] || MOCK_EXAM_QUESTIONS[0];
+  // Build the adaptive question queue once per mount / focus change
+  function buildSession(): QuestionItem[] {
+    if (focusConceptId) {
+      const drill = getConceptQuestions(focusConceptId, QUESTION_BANK);
+      if (drill.length > 0) return drill;
+      // Fall back to the concept's subject pool if no tagged questions exist
+      const meta = CONCEPT_METADATA[focusConceptId];
+      if (meta) {
+        return QUESTION_BANK.filter((q) => q.subject === meta.subject)
+          .sort((a, b) => a.difficulty - b.difficulty);
+      }
+    }
+
+    const pool = subject
+      ? QUESTION_BANK.filter((q) => q.subject === subject)
+      : QUESTION_BANK;
+
+    // Adaptive ordering: serve easiest-first for low-mastery students,
+    // hardest-first is wrong — always ramp difficulty upward.
+    return [...pool].sort((a, b) => a.difficulty - b.difficulty);
+  }
+
+  // Rebuild session if focus/subject changes
+  useEffect(() => {
+    setSession(buildSession());
+    setCurrentIdx(0);
+    setSelectedKey(null);
+    setIsSubmitted(false);
+    setAnsweredCount(0);
+    setCorrectCount(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusConceptId, subject]);
+
+  const questions = session;
+  const question: QuestionItem | undefined = questions[currentIdx];
 
   const handleSelect = (key: string) => {
     if (!isSubmitted) setSelectedKey(key);
   };
 
   const handleSubmit = () => {
-    if (selectedKey) setIsSubmitted(true);
+    if (!selectedKey || !question || isSubmitted) return;
+
+    const isCorrect = selectedKey === question.correct_key;
+    // BKT mastery update + offline telemetry queue
+    LocalStorageManager.recordAttempt(question.id, question.concept_id, isCorrect, selectedKey);
+    TelegramMiniApp.triggerHaptic(isCorrect ? 'success' : 'error');
+
+    setAnsweredCount((c) => c + 1);
+    if (isCorrect) setCorrectCount((c) => c + 1);
+    setIsSubmitted(true);
   };
 
   const handleNext = () => {
-    if (currentIdx + 1 < MOCK_EXAM_QUESTIONS.length) {
+    if (currentIdx + 1 < questions.length) {
       setCurrentIdx((prev) => prev + 1);
       setSelectedKey(null);
       setIsSubmitted(false);
     } else {
-      onFinishQuiz();
+      // Flush queued telemetry to backend (best-effort, offline-safe)
+      LocalStorageManager.flushTelemetry();
+      onFinishQuiz({ answered: answeredCount, correct: correctCount, total: questions.length });
     }
   };
 
-  const selectedOption = question.options.find((o) => o.key === selectedKey);
+  const selectedOption = question?.options.find((o) => o.key === selectedKey);
 
-  // Pick localized trap text
   const getTrapExplanation = () => {
     if (!selectedOption) return '';
     if (selectedLanguage === 'AM' && selectedOption.misconception_trap_amharic) {
@@ -56,8 +123,8 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onBack, onFinishQuiz }) 
     return selectedOption.misconception_trap || 'Conceptual error';
   };
 
-  // Pick localized solution text
   const getSolutionText = () => {
+    if (!question) return '';
     if (selectedLanguage === 'AM' && question.solution_amharic) {
       return question.solution_amharic;
     }
@@ -66,6 +133,22 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onBack, onFinishQuiz }) 
     }
     return question.solution_latex;
   };
+
+  if (!question) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyTitle}>No questions available yet</Text>
+          <Text style={styles.emptySub}>
+            The question bank for {focusConceptId || subject || 'this subject'} is still being digitized.
+          </Text>
+          <TouchableOpacity style={styles.submitButton} onPress={onBack}>
+            <Text style={styles.submitButtonText}>Back to Dashboard</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -76,7 +159,6 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onBack, onFinishQuiz }) 
             <Text style={styles.backText}>← Exit</Text>
           </TouchableOpacity>
 
-          {/* Language Toggle Pills */}
           <View style={styles.langContainer}>
             <TouchableOpacity
               style={[styles.langPill, selectedLanguage === 'EN' && styles.langPillActive]}
@@ -101,13 +183,25 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onBack, onFinishQuiz }) 
           </View>
         </View>
 
+        {/* Drill mode banner */}
+        {focusConceptId && CONCEPT_METADATA[focusConceptId] && (
+          <View style={styles.drillBanner}>
+            <Text style={styles.drillBannerText}>
+              🔧 Remedial Drill: {CONCEPT_METADATA[focusConceptId].title}
+            </Text>
+          </View>
+        )}
+
         {/* Subject & Unit Badge */}
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{question.curriculum_unit}</Text>
         </View>
 
         {/* Question Stem */}
-        <Text style={styles.questionNum}>Question {question.question_number} of {MOCK_EXAM_QUESTIONS.length}</Text>
+        <Text style={styles.questionNum}>
+          Question {currentIdx + 1} of {questions.length}
+          {answeredCount > 0 ? `  •  Score: ${correctCount}/${answeredCount}` : ''}
+        </Text>
         <KaTeXRenderer content={question.question_text_latex} fontSize={18} />
 
         {/* Options */}
@@ -165,7 +259,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onBack, onFinishQuiz }) 
 
             <TouchableOpacity style={styles.nextBtn} onPress={handleNext}>
               <Text style={styles.nextBtnText}>
-                {currentIdx + 1 < MOCK_EXAM_QUESTIONS.length ? 'Next Question →' : 'View Full Diagnostic Report →'}
+                {currentIdx + 1 < questions.length ? 'Next Question →' : 'View Full Diagnostic Report →'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -208,6 +302,15 @@ const styles = StyleSheet.create({
   langTextActive: {
     color: '#FFFFFF',
   },
+  drillBanner: {
+    backgroundColor: '#FEF3C7',
+    borderColor: '#FDE68A',
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 12,
+  },
+  drillBannerText: { color: '#92400E', fontWeight: '700', fontSize: 13, textAlign: 'center' },
   badge: {
     backgroundColor: '#EEF2FF',
     paddingVertical: 6,
@@ -271,4 +374,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   nextBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
+  emptyTitle: { fontSize: 18, fontWeight: '800', color: '#0F172A', marginBottom: 8 },
+  emptySub: { fontSize: 14, color: '#64748B', textAlign: 'center', marginBottom: 20 },
 });

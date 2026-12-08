@@ -1,0 +1,227 @@
+{
+  "TEST1": {
+    "id": "TEST1",
+    "name": "EthioPass Student",
+    "phone": "",
+    "telegramId": null,
+    "isPro": true,
+    "planType": "MONTHLY",
+    "txRef": "ETHIOPASS-1796722403344-2179d3e8",
+    "masteryMap": {
+      "G10-MATH-BASIC-TRIG": 0.1774
+    },
+    "attempts": [
+      {
+        "questionId": "Q1",
+        "conceptId": "G10-MATH-BASIC-TRIG",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:32:34.214Z"
+      }
+    ],
+    "streakDays": 1,
+    "lastActiveDate": "2026-12-08",
+    "createdAt": "2026-12-08T09:32:34.214Z",
+    "pendingPlan": "MONTHLY",
+    "paidAt": "2026-12-08T09:33:23.616Z"
+  },
+  "LOCAL_DEV": {
+    "id": "LOCAL_DEV",
+    "name": "EthioPass Student",
+    "phone": "",
+    "telegramId": null,
+    "isPro": false,
+    "planType": null,
+    "txRef": "ETHIOPASS-1796722534443-b8e6aa17",
+    "masteryMap": {
+      "G10-MATH-BASIC-TRIG": 0.6223,
+      "G9-MATH-GEOMETRY": 0.8274,
+      "G9-MATH-ALGEBRA": 0.8245,
+      "G10-MATH-QUADRATICS": 0.8439,
+      "G11-MATH-LIMITS": 0.6356,
+      "G11-MATH-FUNCTIONS": 0.8439,
+      "G12-MATH-INTEGRALS": 0.8245,
+      "G12-MATH-DERIVATIVES": 0.8439,
+      "G11-MATH-TRIG-IDENTITIES": 0.9699
+    },
+    "attempts": [
+      {
+        "questionId": "EP_MATH_G10TRIG_01",
+        "conceptId": "G10-MATH-BASIC-TRIG",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:35:42.483Z"
+      },
+      {
+        "questionId": "EP_MATH_G9GEO_01",
+        "conceptId": "G9-MATH-GEOMETRY",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:35:51.394Z"
+      },
+      {
+        "questionId": "EP_MATH_G9ALG_01",
+        "conceptId": "G9-MATH-ALGEBRA",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:35:55.364Z"
+      },
+      {
+        "questionId": "EP_MATH_QUAD_01",
+        "conceptId": "G10-MATH-QUADRATICS",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:35:59.347Z"
+      },
+      {
+        "questionId": "EP_MATH_LIMITS_01",
+        "conceptId": "G11-MATH-LIMITS",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:36:02.998Z"
+      },
+      {
+        "questionId": "EP_MATH_FUNC_01",
+        "conceptId": "G11-MATH-FUNCTIONS",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:36:08.897Z"
+      },
+      {
+        "questionId": "EP_MATH_INTEGRALS_01",
+        "conceptId": "G12-MATH-INTEGRALS",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:36:12.451Z"
+      },
+      {
+        "questionId": "EUEE_2016_MATH_Q01",
+        "conceptId": "G12-MATH-DERIVATIVES",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:36:16.968Z"
+      },
+      {
+        "questionId": "EP_MATH_TRIGID_01",
+        "conceptId": "G11-MATH-TRIG-IDENTITIES",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:36:20.884Z"
+      },
+      {
+        "questionId": "EP_MATH_G9ALG_01",
+        "conceptId": "G9-MATH-ALGEBRA",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:38:20.206Z"
+      },
+      {
+        "questionId": "EP_MATH_G10TRIG_01",
+        "conceptId": "G10-MATH-BASIC-TRIG",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:39:38.050Z"
+      },
+      {
+        "questionId": "EP_MATH_G9GEO_01",
+        "conceptId": "G9-MATH-GEOMETRY",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:39:50.371Z"
+      },
+      {
+        "questionId": "EP_MATH_G9ALG_01",
+        "conceptId": "G9-MATH-ALGEBRA",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:40:08.110Z"
+      },
+      {
+        "questionId": "EP_MATH_QUAD_01",
+        "conceptId": "G10-MATH-QUADRATICS",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:40:24.857Z"
+      },
+      {
+        "questionId": "EP_MATH_LIMITS_01",
+        "conceptId": "G11-MATH-LIMITS",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:40:34.774Z"
+      },
+      {
+        "questionId": "EP_MATH_FUNC_01",
+        "conceptId": "G11-MATH-FUNCTIONS",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:40:56.677Z"
+      },
+      {
+        "questionId": "EP_MATH_INTEGRALS_01",
+        "conceptId": "G12-MATH-INTEGRALS",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:41:15.382Z"
+      },
+      {
+        "questionId": "EUEE_2016_MATH_Q01",
+        "conceptId": "G12-MATH-DERIVATIVES",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:41:33.542Z"
+      },
+      {
+        "questionId": "EP_MATH_TRIGID_01",
+        "conceptId": "G11-MATH-TRIG-IDENTITIES",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:42:04.505Z"
+      },
+      {
+        "questionId": "EP_MATH_TRIGID_01",
+        "conceptId": "G11-MATH-TRIG-IDENTITIES",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:42:15.160Z"
+      },
+      {
+        "questionId": "EP_MATH_TRIGID_01",
+        "conceptId": "G11-MATH-TRIG-IDENTITIES",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:42:15.160Z"
+      },
+      {
+        "questionId": "EP_MATH_G9GEO_01",
+        "conceptId": "G9-MATH-GEOMETRY",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:43:20.199Z"
+      },
+      {
+        "questionId": "EP_MATH_INTEGRALS_01",
+        "conceptId": "G12-MATH-INTEGRALS",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:43:28.567Z"
+      },
+      {
+        "questionId": "EP_MATH_LIMITS_01",
+        "conceptId": "G11-MATH-LIMITS",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:43:44.833Z"
+      },
+      {
+        "questionId": "EP_MATH_G10TRIG_01",
+        "conceptId": "G10-MATH-BASIC-TRIG",
+        "isCorrect": false,
+        "answeredAt": "2026-12-08T09:43:51.907Z"
+      },
+      {
+        "questionId": "EP_MATH_G9ALG_01",
+        "conceptId": "G9-MATH-ALGEBRA",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:44:03.636Z"
+      },
+      {
+        "questionId": "EP_MATH_INTEGRALS_01",
+        "conceptId": "G12-MATH-INTEGRALS",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:44:13.533Z"
+      },
+      {
+        "questionId": "EP_MATH_TRIGID_01",
+        "conceptId": "G11-MATH-TRIG-IDENTITIES",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:44:20.938Z"
+      },
+      {
+        "questionId": "EP_MATH_G10TRIG_01",
+        "conceptId": "G10-MATH-BASIC-TRIG",
+        "isCorrect": true,
+        "answeredAt": "2026-12-08T09:44:30.127Z"
+      }
+    ],
+    "streakDays": 1,
+    "lastActiveDate": "2026-12-08",
+    "createdAt": "2026-12-08T09:35:34.449Z",
+    "pendingPlan": "MONTHLY"
+  }
+}

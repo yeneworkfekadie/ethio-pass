@@ -49,18 +49,21 @@ class EthioPassAdaptiveEngine:
         Returns: (root_cause_concept_id, prerequisite_chain)
         """
         chain = [failing_concept_id]
+        visited = {failing_concept_id}
         current_node = failing_concept_id
 
         while True:
             prereqs = self.curriculum_graph.get(current_node, [])
             if not prereqs:
                 break
-            
+
             # Find the prerequisite with the lowest mastery score
             weakest_prereq = None
             lowest_score = 1.0
-            
+
             for p in prereqs:
+                if p in visited:
+                    continue
                 score = student_mastery_map.get(p, BKTParameters.P_INIT)
                 if score < lowest_score and score < 0.60:
                     lowest_score = score
@@ -68,6 +71,7 @@ class EthioPassAdaptiveEngine:
 
             if weakest_prereq:
                 chain.append(weakest_prereq)
+                visited.add(weakest_prereq)
                 current_node = weakest_prereq
             else:
                 break
@@ -104,3 +108,10 @@ class EthioPassAdaptiveEngine:
                 best_q = q
 
         return best_q or concept_questions[0]
+
+    def get_concept_questions(self, concept_id: str, available_questions: List[dict]) -> List[dict]:
+        """Returns all questions tagged with a concept, easiest first (remedial ordering)."""
+        return sorted(
+            [q for q in available_questions if q.get("concept_id") == concept_id],
+            key=lambda q: q.get("difficulty", 0.0),
+        )

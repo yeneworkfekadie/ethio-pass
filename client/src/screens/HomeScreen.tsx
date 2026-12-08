@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -10,67 +10,41 @@ import {
 } from 'react-native';
 import { SubjectMasterySummary } from '../types';
 
+export interface GapAlertInfo {
+  count: number;
+  rootConceptId: string;
+  rootTitle: string;
+  rootGrade: number;
+  subject: string;
+  weakestTitle: string;
+}
+
 interface HomeScreenProps {
+  studentName: string;
+  streakDays: number;
+  isProUser: boolean;
+  subjects: SubjectMasterySummary[];
+  gapAlert: GapAlertInfo | null;
   onSelectSubject: (subject: string) => void;
   onOpenMockExam: () => void;
   onOpenLeaderboard: () => void;
   onOpenUpgradeModal: () => void;
+  onBridgeGap: () => void;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
+  studentName,
+  streakDays,
+  isProUser,
+  subjects,
+  gapAlert,
   onSelectSubject,
   onOpenMockExam,
   onOpenLeaderboard,
   onOpenUpgradeModal,
+  onBridgeGap,
 }) => {
-  const [streakDays] = useState(7);
-  const [studentName] = useState('Abebe');
-  const [subjects] = useState<SubjectMasterySummary[]>([
-    {
-      subject: 'MATHEMATICS',
-      title: 'Mathematics (Natural)',
-      gradeLevel: 12,
-      masteryPercentage: 68,
-      questionsAttempted: 142,
-      totalQuestions: 450,
-      criticalGapsCount: 2,
-      color: '#4F46E5',
-      iconName: 'function-variant',
-    },
-    {
-      subject: 'PHYSICS',
-      title: 'Physics',
-      gradeLevel: 12,
-      masteryPercentage: 54,
-      questionsAttempted: 98,
-      totalQuestions: 380,
-      criticalGapsCount: 3,
-      color: '#0EA5E9',
-      iconName: 'atom',
-    },
-    {
-      subject: 'CHEMISTRY',
-      title: 'Chemistry',
-      gradeLevel: 12,
-      masteryPercentage: 75,
-      questionsAttempted: 110,
-      totalQuestions: 400,
-      criticalGapsCount: 1,
-      color: '#10B981',
-      iconName: 'flask',
-    },
-    {
-      subject: 'APTITUDE',
-      title: 'Scholastic Aptitude (SAT)',
-      gradeLevel: 12,
-      masteryPercentage: 82,
-      questionsAttempted: 190,
-      totalQuestions: 350,
-      criticalGapsCount: 0,
-      color: '#F59E0B',
-      iconName: 'brain',
-    },
-  ]);
+  const hasProgress = subjects.some((s) => s.questionsAttempted > 0);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -92,8 +66,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <View style={styles.countdownCard}>
           <View style={styles.countdownContent}>
             <Text style={styles.countdownTag}>Grade 12 National Exit Exam</Text>
-            <Text style={styles.countdownDays}>Estimated ~85 Days Left</Text>
-            <Text style={styles.countdownSub}>Average Target: 550+ / 700</Text>
+            <Text style={styles.countdownDays}>EUEE Preparation Mode</Text>
+            <Text style={styles.countdownSub}>
+              {hasProgress
+                ? 'Keep drilling — consistency beats cramming.'
+                : 'Start your first diagnostic to map your gaps.'}
+            </Text>
           </View>
           <TouchableOpacity
             style={styles.quickDiagBtn}
@@ -112,7 +90,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           >
             <Text style={styles.actionIcon}>⏱️</Text>
             <Text style={styles.actionTitle}>Timed Mock Exam</Text>
-            <Text style={styles.actionSub}>120-Min Official EUEE Simulator</Text>
+            <Text style={styles.actionSub}>Official-style EUEE Simulator</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -122,87 +100,136 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           >
             <Text style={styles.actionIcon}>🏆</Text>
             <Text style={styles.actionTitle}>Leaderboard</Text>
-            <Text style={styles.actionSub}>National & Regional Rank (#4)</Text>
+            <Text style={styles.actionSub}>National & Regional Rank</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Critical Weakness Alert Box */}
-        <View style={styles.alertCard}>
-          <View style={styles.alertHeader}>
-            <Text style={styles.alertIconSmall}>⚠️</Text>
-            <Text style={styles.alertTitle}>2 Foundational Gaps Detected</Text>
+        {/* Critical Weakness Alert Box — only when real gaps exist */}
+        {gapAlert && (
+          <View style={styles.alertCard}>
+            <View style={styles.alertHeader}>
+              <Text style={styles.alertIconSmall}>⚠️</Text>
+              <Text style={styles.alertTitle}>
+                {gapAlert.count} Foundational Gap{gapAlert.count > 1 ? 's' : ''} Detected
+              </Text>
+            </View>
+            <Text style={styles.alertDesc}>
+              Struggling with <Text style={styles.boldText}>{gapAlert.weakestTitle}</Text>? The
+              root cause traces back to{' '}
+              <Text style={styles.boldText}>
+                Grade {gapAlert.rootGrade} {gapAlert.rootTitle}
+              </Text>
+              . Bridge this gap to raise your projected score.
+            </Text>
+            <TouchableOpacity style={styles.bridgeBtn} onPress={onBridgeGap}>
+              <Text style={styles.bridgeBtnText}>Review Concept & Drill</Text>
+            </TouchableOpacity>
           </View>
-          <Text style={styles.alertDesc}>
-            Calculus errors in Grade 12 Math are tied to <Text style={styles.boldText}>Grade 10 Trigonometry</Text>. Bridge this gap to raise your projected score by ~18 points.
-          </Text>
-          <TouchableOpacity
-            style={styles.bridgeBtn}
-            onPress={() => onSelectSubject('MATHEMATICS')}
-          >
-            <Text style={styles.bridgeBtnText}>Review 3-Min Concept & Drill</Text>
-          </TouchableOpacity>
-        </View>
+        )}
 
         {/* Subject Mastery List */}
         <Text style={styles.sectionTitle}>Your Subject Readiness</Text>
 
-        <View style={styles.subjectList}>
-          {subjects.map((sub) => (
-            <TouchableOpacity
-              key={sub.subject}
-              style={styles.subjectCard}
-              onPress={() => onSelectSubject(sub.subject)}
-              activeOpacity={0.85}
-            >
-              <View style={styles.subjectCardTop}>
-                <View>
-                  <Text style={styles.subjectCardTitle}>{sub.title}</Text>
-                  <Text style={styles.subjectCardSub}>
-                    {sub.questionsAttempted} / {sub.totalQuestions} Questions Mastered
-                  </Text>
-                </View>
-                <View style={[styles.pctBadge, { borderColor: sub.color }]}>
-                  <Text style={[styles.pctValue, { color: sub.color }]}>
-                    {sub.masteryPercentage}%
-                  </Text>
-                </View>
-              </View>
+        {hasProgress ? (
+          <View style={styles.subjectList}>
+            {subjects
+              .filter((s) => s.questionsAttempted > 0)
+              .map((sub) => (
+                <TouchableOpacity
+                  key={sub.subject}
+                  style={styles.subjectCard}
+                  onPress={() => onSelectSubject(sub.subject)}
+                  activeOpacity={0.85}
+                >
+                  <View style={styles.subjectCardTop}>
+                    <View>
+                      <Text style={styles.subjectCardTitle}>{sub.title}</Text>
+                      <Text style={styles.subjectCardSub}>
+                        {sub.questionsAttempted} / {sub.totalQuestions} concepts assessed
+                      </Text>
+                    </View>
+                    <View style={[styles.pctBadge, { borderColor: sub.color }]}>
+                      <Text style={[styles.pctValue, { color: sub.color }]}>
+                        {sub.masteryPercentage}%
+                      </Text>
+                    </View>
+                  </View>
 
-              {/* Progress Bar */}
-              <View style={styles.progressBarBg}>
-                <View
-                  style={[
-                    styles.progressBarFill,
-                    { width: `${sub.masteryPercentage}%`, backgroundColor: sub.color },
-                  ]}
-                />
-              </View>
+                  <View style={styles.progressBarBg}>
+                    <View
+                      style={[
+                        styles.progressBarFill,
+                        { width: `${sub.masteryPercentage}%`, backgroundColor: sub.color },
+                      ]}
+                    />
+                  </View>
 
-              {sub.criticalGapsCount > 0 && (
-                <Text style={styles.gapsNotice}>
-                  ⚡ {sub.criticalGapsCount} weak prerequisite{sub.criticalGapsCount > 1 ? 's' : ''} to resolve
-                </Text>
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Upgrade / Telebirr Banner */}
-        <TouchableOpacity
-          style={styles.telebirrBanner}
-          onPress={onOpenUpgradeModal}
-          activeOpacity={0.9}
-        >
-          <View style={styles.telebirrInfo}>
-            <Text style={styles.telebirrTitle}>EthioPass Premium 🌟</Text>
-            <Text style={styles.telebirrSub}>
-              Unlock 10+ Years of EUEE Solutions & Offline Packs for only 50 ETB / Month
+                  {sub.criticalGapsCount > 0 && (
+                    <Text style={styles.gapsNotice}>
+                      ⚡ {sub.criticalGapsCount} weak prerequisite{sub.criticalGapsCount > 1 ? 's' : ''} to resolve
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              ))}
+          </View>
+        ) : (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>No diagnostics yet</Text>
+            <Text style={styles.emptySub}>
+              Pick a subject below to start an adaptive quiz. EthioPass will trace your
+              prerequisite gaps automatically.
             </Text>
           </View>
-          <View style={styles.telebirrBtn}>
-            <Text style={styles.telebirrBtnText}>Pay with Telebirr</Text>
+        )}
+
+        {/* All subjects entry point (even with no progress yet) */}
+        {!hasProgress && (
+          <View style={styles.subjectList}>
+            {subjects.map((sub) => (
+              <TouchableOpacity
+                key={sub.subject}
+                style={styles.subjectCard}
+                onPress={() => onSelectSubject(sub.subject)}
+                activeOpacity={0.85}
+              >
+                <View style={styles.subjectCardTop}>
+                  <View>
+                    <Text style={styles.subjectCardTitle}>{sub.title}</Text>
+                    <Text style={styles.subjectCardSub}>Tap to start diagnostic</Text>
+                  </View>
+                  <View style={[styles.pctBadge, { borderColor: sub.color }]}>
+                    <Text style={[styles.pctValue, { color: sub.color }]}>NEW</Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
           </View>
-        </TouchableOpacity>
+        )}
+
+        {/* Upgrade / Telebirr Banner */}
+        {!isProUser && (
+          <TouchableOpacity
+            style={styles.telebirrBanner}
+            onPress={onOpenUpgradeModal}
+            activeOpacity={0.9}
+          >
+            <View style={styles.telebirrInfo}>
+              <Text style={styles.telebirrTitle}>EthioPass Premium 🌟</Text>
+              <Text style={styles.telebirrSub}>
+                Unlock full exam packs, offline downloads & detailed gap reports — 50 ETB / Month
+              </Text>
+            </View>
+            <View style={styles.telebirrBtn}>
+              <Text style={styles.telebirrBtnText}>Upgrade</Text>
+            </View>
+          </TouchableOpacity>
+        )}
+
+        {isProUser && (
+          <View style={styles.proBadge}>
+            <Text style={styles.proBadgeText}>👑 EthioPass Pro — Active</Text>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -328,6 +355,16 @@ const styles = StyleSheet.create({
   },
   progressBarFill: { height: '100%', borderRadius: 4 },
   gapsNotice: { fontSize: 12, color: '#DC2626', fontWeight: '600', marginTop: 8 },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    marginBottom: 16,
+  },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#0F172A', marginBottom: 6 },
+  emptySub: { fontSize: 13, color: '#64748B', lineHeight: 19 },
   telebirrBanner: {
     backgroundColor: '#0F172A',
     borderRadius: 16,
@@ -346,4 +383,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   telebirrBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
+  proBadge: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#10B981',
+    borderWidth: 1.5,
+    borderRadius: 14,
+    padding: 16,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  proBadgeText: { color: '#047857', fontWeight: '800', fontSize: 15 },
 });

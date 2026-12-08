@@ -49,6 +49,14 @@ ethio-exam-prep/
 
 ## 🛠️ How to Run the Project
 
+### 0. Client Setup (one-time)
+```bash
+cd client
+npm install
+node scripts/build-katex-assets.js   # regenerates offline KaTeX bundles (run after changing katex version)
+npx expo start                        # press 'w' for web, or scan QR with Expo Go
+```
+
 ### 1. Test the Adaptive Diagnostic Simulation
 ```bash
 cd engine
@@ -65,6 +73,13 @@ export GEMINI_API_KEY="your_api_key"
 
 # Ingest and export
 python extractor.py --pdf ./euee_2016_physics.pdf --subject PHYSICS --grade 12 --year_ec 2016
+```
+
+### 3. Run the Backend API (payments + telemetry sync)
+```bash
+cd backend
+npm install
+npm run dev        # http://localhost:5000
 ```
 
 ---

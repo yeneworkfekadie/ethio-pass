@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,8 +9,9 @@ import {
   Alert,
 } from 'react-native';
 import { KaTeXRenderer } from '../components/KaTeXRenderer';
-import { MOCK_EXAM_QUESTIONS } from '../mockExamData';
+import { QUESTION_BANK } from '../mockExamData';
 import { QuestionItem } from '../types';
+import { LocalStorageManager } from '../storage/storage';
 
 interface MockExamScreenProps {
   onBack: () => void;
@@ -27,25 +28,29 @@ export const MockExamScreen: React.FC<MockExamScreenProps> = ({
   const [secondsRemaining, setSecondsRemaining] = useState(120 * 60); // 120 minutes
   const [isExamCompleted, setIsExamCompleted] = useState(false);
   const [showGridModal, setShowGridModal] = useState(false);
+  const completedRef = useRef(false);
+  const answersRef = useRef(userAnswers);
+  answersRef.current = userAnswers;
 
-  const questions: QuestionItem[] = MOCK_EXAM_QUESTIONS;
+  const questions: QuestionItem[] = QUESTION_BANK;
   const currentQ = questions[currentIdx] || questions[0];
 
-  // Countdown timer
+  // Countdown timer — interval created once, cleared on completion/unmount
   useEffect(() => {
-    if (isExamCompleted || secondsRemaining <= 0) return;
+    if (isExamCompleted) return;
     const interval = setInterval(() => {
       setSecondsRemaining((prev) => {
         if (prev <= 1) {
           clearInterval(interval);
-          handleFinalSubmit();
+          finishExam();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [isExamCompleted, secondsRemaining]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isExamCompleted]);
 
   const formatTimer = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -62,8 +67,31 @@ export const MockExamScreen: React.FC<MockExamScreenProps> = ({
     setFlaggedQuestions((prev) => ({ ...prev, [currentIdx]: !prev[currentIdx] }));
   };
 
-  const handleFinalSubmit = () => {
+  const finishExam = () => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+
+    // Persist every answered question into BKT mastery + telemetry queue
+    const finalAnswers = answersRef.current;
+    const attempts = questions.map((q, idx) => {
+      const selectedKey = finalAnswers[idx];
+      return {
+        questionId: q.id,
+        conceptId: q.concept_id,
+        isCorrect: !!selectedKey && selectedKey === q.correct_key,
+        selectedKey,
+      };
+    });
+    LocalStorageManager.recordAttempts(attempts);
+    LocalStorageManager.flushTelemetry();
+
+    const correct = attempts.filter((a) => a.isCorrect).length;
+    onFinishExam(correct, questions.length);
     setIsExamCompleted(true);
+  };
+
+  const handleFinalSubmit = () => {
+    finishExam();
   };
 
   // Calculate results

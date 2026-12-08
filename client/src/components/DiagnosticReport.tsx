@@ -27,6 +27,11 @@ export const DiagnosticReport: React.FC<DiagnosticReportProps> = ({
         Identified conceptual gaps based on past exam attempts
       </Text>
 
+      {masteryList.length === 0 ? (
+        <Text style={styles.emptyText}>
+          No mastery data for {subject} yet. Complete a quiz to generate your gap analysis.
+        </Text>
+      ) : (
       <View style={styles.list}>
         {masteryList.map((item) => {
           const percentage = Math.round(item.masteryScore * 100);
@@ -56,6 +61,7 @@ export const DiagnosticReport: React.FC<DiagnosticReportProps> = ({
           );
         })}
       </View>
+      )}
     </View>
   );
 };
@@ -87,4 +93,5 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   drillBtnText: { color: '#4F46E5', fontSize: 12, fontWeight: '700' },
+  emptyText: { fontSize: 14, color: '#64748B', lineHeight: 20, paddingVertical: 12 },
 });
